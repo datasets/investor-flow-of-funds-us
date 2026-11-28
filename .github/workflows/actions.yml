@@ -1,22 +1,8 @@
 name: Update investor flow of funds US data
 
 on:
-  # Schedule to run on the 1st day of each month
-  schedule:
-    - cron: '0 0 1 * *'
-
-  # Run on push to main branch
-  push:
-    branches:
-      - main
-
-  # Run on pull requests targeting the main branch
-  pull_request:
-    branches:
-      - main
-
-  # Allows manual triggering of the workflow
-  workflow_dispatch: 
+  # Frozen snapshot: schedule and push triggers removed; manual runs only.
+  workflow_dispatch:
 
 permissions:
   contents: write

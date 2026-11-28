@@ -151,5 +151,9 @@
       }
     }
   ],
-  "collection": "economic-data"
+  "collection": "economic-data",
+  "upkeep": {
+    "mode": "frozen",
+    "snapshot": "2026-08-01"
+  }
 }

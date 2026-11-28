@@ -4,6 +4,9 @@ Monthly net new cash flow by US investors into various mutual fund investment
 classes (equities, bonds etc). Statistics come from the Investment Company
 Institute (ICI).
 
+**No longer updated:** this is a frozen snapshot (data to May 2026, captured 2026-08-01). ICI's statistics site now refuses automated downloads, so the monthly refresh was stopped.
+
+
 ## Data
 
 The earliest data comes from 2007 up until today.
