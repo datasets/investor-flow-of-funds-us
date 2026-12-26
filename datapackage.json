@@ -46,7 +46,7 @@
           {
             "name": "World Equity",
             "type": "number",
-            "description": "Net new money into ETFs that hold shares of the rest of the world, millions of US dollars"
+            "description": "Net new money into ETFs that hold shares from other countries or from around the world, millions of US dollars"
           },
           {
             "name": "Hybrid",
@@ -103,7 +103,7 @@
           {
             "name": "World Equity",
             "type": "number",
-            "description": "Net new money into ETFs that hold shares of the rest of the world, millions of US dollars"
+            "description": "Net new money into ETFs that hold shares from other countries or from around the world, millions of US dollars"
           },
           {
             "name": "Hybrid",

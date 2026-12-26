@@ -142,9 +142,11 @@ def extract_all(file):
     monthly_data.columns = df.iloc[monthly_start - 1]
     weekly_data.columns = df.iloc[weekly_start - 1]
 
-    # ICI's ETF sheet has 18 columns: the date, then nine figures with a blank
-    # column between them. Only the first four figures have been checked against
-    # ICI's Fact Book (total, all equity, domestic equity, world equity).
+    # The layout this expects, worked out from the earlier output of this script
+    # (the sheets themselves could not be reopened): 18 columns, the date first,
+    # then figures with a blank column between them. The first four figures are
+    # total, all equity, domestic equity and world equity; README.md says how that
+    # was checked. The later columns were never captured, so they are not read.
     def pick(data):
         if len(data.columns) != 18:
             raise ValueError(f"{file}: expected 18 columns, got {len(data.columns)}")
