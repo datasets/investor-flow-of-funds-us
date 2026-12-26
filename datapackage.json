@@ -1,6 +1,7 @@
 {
   "name": "investor-flow-of-funds-us",
-  "title": "US Investor Flow of Funds into Investment Classes (Bonds, Equities etc)",
+  "title": "Money flowing into US exchange-traded funds (ETFs), 2020–2026",
+  "description": "US-listed exchange-traded funds (ETFs) took in about $1.5 trillion of new money in 2025, up from $500 billion in 2020. Money flowing into ETFs each month from January 2020 to May 2026, and for some weeks from July 2022 to July 2026, in total and split into US and world shares, from the Investment Company Institute.",
   "version": "0.1.0",
   "licenses": [
     {
@@ -13,7 +14,7 @@
   "sources": [
     {
       "name": "Investment Company Institute (ICI)",
-      "path": "http://www.ici.org/research/stats",
+      "path": "https://www.ici.org/research/stats/etf_flows",
       "title": "Investment Company Institute (ICI)"
     }
   ],
@@ -22,55 +23,55 @@
       "name": "monthly",
       "path": "data/monthly.csv",
       "format": "csv",
-      "description": "All figures are in millions of USD",
+      "description": "Net new money into US-listed ETFs, in millions of US dollars. The mixed-fund and bond columns are empty.",
       "mediatype": "text/csv",
       "schema": {
         "fields": [
           {
             "name": "Date",
             "type": "date",
-            "description": "",
+            "description": "End of the month (monthly file) or of the reporting week (weekly file)",
             "format": "any"
           },
           {
             "name": "Total Equity",
             "type": "number",
-            "description": ""
+            "description": "Net new money into ETFs that hold shares, US and world together, millions of US dollars"
           },
           {
             "name": "Domestic Equity",
             "type": "number",
-            "description": ""
+            "description": "Net new money into ETFs that hold US shares, millions of US dollars"
           },
           {
             "name": "World Equity",
             "type": "number",
-            "description": ""
+            "description": "Net new money into ETFs that hold shares of the rest of the world, millions of US dollars"
           },
           {
             "name": "Hybrid",
             "type": "number",
-            "description": ""
+            "description": "Empty: not captured in this snapshot"
           },
           {
             "name": "Total Bond",
             "type": "number",
-            "description": ""
+            "description": "Empty: not captured in this snapshot"
           },
           {
             "name": "Taxable Bond",
             "type": "number",
-            "description": ""
+            "description": "Empty: not captured in this snapshot"
           },
           {
             "name": "Municipal Bond",
             "type": "number",
-            "description": ""
+            "description": "Empty: not captured in this snapshot"
           },
           {
             "name": "Total",
             "type": "number",
-            "description": ""
+            "description": "Net new money into all ETFs, including bond, mixed and commodity funds, millions of US dollars"
           }
         ]
       }
@@ -80,54 +81,54 @@
       "path": "data/weekly.csv",
       "format": "csv",
       "mediatype": "text/csv",
-      "description": "All figures are in millions of USD",
+      "description": "Net new money into US-listed ETFs, in millions of US dollars. The mixed-fund and bond columns are empty.",
       "schema": {
         "fields": [
           {
             "name": "Date",
             "type": "date",
-            "description": "",
+            "description": "End of the month (monthly file) or of the reporting week (weekly file)",
             "format": "any"
           },
           {
             "name": "Total Equity",
             "type": "number",
-            "description": ""
+            "description": "Net new money into ETFs that hold shares, US and world together, millions of US dollars"
           },
           {
             "name": "Domestic Equity",
             "type": "number",
-            "description": ""
+            "description": "Net new money into ETFs that hold US shares, millions of US dollars"
           },
           {
             "name": "World Equity",
             "type": "number",
-            "description": ""
+            "description": "Net new money into ETFs that hold shares of the rest of the world, millions of US dollars"
           },
           {
             "name": "Hybrid",
             "type": "number",
-            "description": ""
+            "description": "Empty: not captured in this snapshot"
           },
           {
             "name": "Total Bond",
             "type": "number",
-            "description": ""
+            "description": "Empty: not captured in this snapshot"
           },
           {
             "name": "Taxable Bond",
             "type": "number",
-            "description": ""
+            "description": "Empty: not captured in this snapshot"
           },
           {
             "name": "Municipal Bond",
             "type": "number",
-            "description": ""
+            "description": "Empty: not captured in this snapshot"
           },
           {
             "name": "Total",
             "type": "number",
-            "description": ""
+            "description": "Net new money into all ETFs, including bond, mixed and commodity funds, millions of US dollars"
           }
         ]
       }
@@ -135,19 +136,76 @@
   ],
   "views": [
     {
-      "name": "graph",
+      "name": "etf-net-inflows",
+      "title": "US ETFs took in about $1.5 trillion in 2025, up from $500 billion in 2020",
+      "description": "Net new money into US-listed ETFs each year, the sum of the monthly figures. 2026 is left out because the data stops in May.",
       "resources": [
         "monthly"
       ],
-      "title": "Mutual Fund Flows",
-      "specType": "simple",
+      "specType": "vega-lite",
       "spec": {
-        "type": "line",
-        "group": "Date",
-        "series": [
-          "Total Equity",
-          "Total Bond"
-        ]
+        "width": "container",
+        "height": 320,
+        "transform": [
+          {
+            "calculate": "year(toDate(datum.Date))",
+            "as": "yr"
+          },
+          {
+            "filter": "datum.yr >= 2020 && datum.yr <= 2025"
+          },
+          {
+            "aggregate": [
+              {
+                "op": "sum",
+                "field": "Total",
+                "as": "net"
+              }
+            ],
+            "groupby": [
+              "yr"
+            ]
+          },
+          {
+            "calculate": "datum.net / 1000",
+            "as": "bn"
+          }
+        ],
+        "mark": {
+          "type": "bar",
+          "color": "#111827"
+        },
+        "encoding": {
+          "x": {
+            "field": "yr",
+            "type": "ordinal",
+            "title": null,
+            "axis": {
+              "labelAngle": 0
+            }
+          },
+          "y": {
+            "field": "bn",
+            "type": "quantitative",
+            "title": "Net new money (billions of US dollars)",
+            "axis": {
+              "format": ",d"
+            }
+          },
+          "tooltip": [
+            {
+              "field": "yr",
+              "type": "ordinal",
+              "title": "Year"
+            },
+            {
+              "field": "bn",
+              "type": "quantitative",
+              "format": ",.0f",
+              "title": "Net new money ($ billion)"
+            }
+          ]
+        }
       }
     }
   ],

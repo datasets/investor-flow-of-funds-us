@@ -142,15 +142,18 @@ def extract_all(file):
     monthly_data.columns = df.iloc[monthly_start - 1]
     weekly_data.columns = df.iloc[weekly_start - 1]
 
-    # Handle cases where data has 18 columns
-    if len(monthly_data.columns) == 18:
-        monthly_data = monthly_data.iloc[:, : len(fields)]  # Take the first 9 columns
-    if len(weekly_data.columns) == 18:
-        weekly_data = weekly_data.iloc[:, : len(fields)]  # Take the first 9 columns
+    # ICI's ETF sheet has 18 columns: the date, then nine figures with a blank
+    # column between them. Only the first four figures have been checked against
+    # ICI's Fact Book (total, all equity, domestic equity, world equity).
+    def pick(data):
+        if len(data.columns) != 18:
+            raise ValueError(f"{file}: expected 18 columns, got {len(data.columns)}")
+        data = data.iloc[:, [0, 1, 3, 5, 7]]
+        data.columns = ["Date", "Total", "Total Equity", "Domestic Equity", "World Equity"]
+        return data.reindex(columns=fields)
 
-    # Assign correct column names
-    monthly_data.columns = fields
-    weekly_data.columns = fields
+    monthly_data = pick(monthly_data)
+    weekly_data = pick(weekly_data)
 
     # Convert the first column to datetime
     monthly_data.iloc[:, 0] = pd.to_datetime(
@@ -172,9 +175,11 @@ def extract_all(file):
 def process():
     if not os.path.exists(archive):
         os.makedirs(archive)
-    download_historical_data()
+    # The 2011-2020 files are mutual fund flows, a different series: not mixed in.
     download_present_data()
     list_of_files = os.listdir(archive)
+    if not list_of_files:
+        raise RuntimeError("ICI returned no files; the published data is left as it is")
     merged_monthly = pd.DataFrame(columns=fields)
     merged_weekly = pd.DataFrame(columns=fields)
     for file in list_of_files:
